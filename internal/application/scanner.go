@@ -26,7 +26,6 @@ func NewScanner(source FileSource, root string, rules []domain.Rule) *Scanner {
 }
 func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 	findings := []domain.Finding{}
-	seen := map[string]bool{}
 	err := s.source.Walk(ctx, func(path string, info fs.FileInfo, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -55,11 +54,6 @@ func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 				return err
 			}
 			for i := 0; i < n; i++ {
-				key := rule.ID + "\x00" + rel
-				if seen[key] {
-					continue
-				}
-				seen[key] = true
 				findings = append(findings, domain.Finding{RuleID: rule.ID, File: rel, Line: i + 1, Evidence: "offline match", Status: "open"})
 			}
 		}
