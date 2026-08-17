@@ -30,7 +30,7 @@ func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 			return walkErr
 		}
 		clean := filepath.Clean(path)
-		rel, err := service.NewPathPolicy(s.root).Relative(clean, 0)
+		rel, err := service.NewPathPolicy(s.root).Relative(clean, info.Mode())
 		if err != nil {
 			return err
 		}
