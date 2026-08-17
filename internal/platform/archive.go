@@ -11,14 +11,8 @@ import (
 )
 
 func RegressionRows(findings []domain.Finding) []string {
-	rows := []string{}
-	seen := map[string]bool{}
+	rows := make([]string, 0, len(findings))
 	for _, finding := range findings {
-		key := finding.RuleID + "\x00" + finding.File
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
 		rows = append(rows, fmt.Sprintf("%s,%s,%d,%s", finding.RuleID, finding.File, finding.Line, finding.Evidence))
 	}
 	return rows

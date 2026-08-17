@@ -69,22 +69,29 @@ func RegressionDiff(expected, actual []Finding) (missing, unexpected []Finding) 
 	key := func(f Finding) string {
 		return f.RuleID + "\x00" + f.File + "\x00" + string(rune(f.Line)) + "\x00" + f.Evidence
 	}
-	expectedSet := map[string]Finding{}
-	actualSet := map[string]Finding{}
+	expectedCount := map[string]int{}
+	actualCount := map[string]int{}
+	findingByKey := map[string]Finding{}
 	for _, f := range expected {
-		expectedSet[key(f)] = f
+		k := key(f)
+		expectedCount[k]++
+		findingByKey[k] = f
 	}
 	for _, f := range actual {
-		actualSet[key(f)] = f
+		k := key(f)
+		actualCount[k]++
+		findingByKey[k] = f
 	}
-	for k, f := range expectedSet {
-		if _, ok := actualSet[k]; !ok {
-			missing = append(missing, f)
+	for k, ec := range expectedCount {
+		ac := actualCount[k]
+		for i := 0; i < ec-ac; i++ {
+			missing = append(missing, findingByKey[k])
 		}
 	}
-	for k, f := range actualSet {
-		if _, ok := expectedSet[k]; !ok {
-			unexpected = append(unexpected, f)
+	for k, ac := range actualCount {
+		ec := expectedCount[k]
+		for i := 0; i < ac-ec; i++ {
+			unexpected = append(unexpected, findingByKey[k])
 		}
 	}
 	return
