@@ -1,0 +1,5 @@
+openapi: 3.0.3
+info: {title: Offline Quality Rule API, version: 1.0.0}
+paths:
+  /api/v1/rule-sets/publish:
+    post: {summary: 通过语法与夹具验证后发布规则集, responses: {'200': {description: published}, '422': {description: validation failed}}}

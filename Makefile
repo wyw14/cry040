@@ -1,0 +1,9 @@
+.PHONY: prove serve web
+prove:
+	go test ./...
+	go test -race ./...
+	go vet ./...
+serve:
+	go run ./cmd/server
+web:
+	cd web && npm ci && npm test && npm run build

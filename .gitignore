@@ -1,0 +1,10 @@
+.env
+sample-workspaces/
+scan-output/
+web/node_modules/
+web/dist/
+rule-export/*.json
+.codex/
+.claude/
+.gocache/
+.gomodcache/

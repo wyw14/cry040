@@ -1,0 +1,1 @@
+{"name":"offline-quality-rules","private":true,"type":"module","scripts":{"test":"vue-tsc --noEmit","build":"vite build"},"dependencies":{"@vitejs/plugin-vue":"latest","pinia":"latest","vite":"latest","vue":"latest"},"devDependencies":{"typescript":"5.9.3","vue-tsc":"3.1.8"}}
