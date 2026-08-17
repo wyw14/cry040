@@ -35,3 +35,10 @@ func TestRegressionDiffKeepsDuplicateExpectedHits(t *testing.T) {
 		t.Fatalf("missing=%v unexpected=%v", missing, unexpected)
 	}
 }
+func TestRegressionMultiplicityPipelineDomain(t *testing.T) {
+	finding := Finding{RuleID: "r", File: "fixture.go", Line: 8, Evidence: "same marker"}
+	missing, unexpected := RegressionDiff([]Finding{finding, finding, finding}, []Finding{finding})
+	if len(missing) != 2 || len(unexpected) != 0 {
+		t.Fatalf("missing=%v unexpected=%v", missing, unexpected)
+	}
+}

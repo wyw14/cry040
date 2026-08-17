@@ -35,3 +35,23 @@ func TestScannerRejectsSymlinkWithoutReadingOrExecutingIt(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+func TestRegressionMultiplicityPipelineScanner(t *testing.T) {
+	rule := domain.Rule{ID: "todo", State: domain.Published, Strategy: domain.Marker, Marker: "TODO"}
+	scanner := NewScanner(fakeSource{path: "root/fixture.go", mode: 0}, "root", []domain.Rule{rule})
+	findings, err := scanner.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) != 1 {
+		t.Fatalf("findings=%+v", findings)
+	}
+	rule.Marker = "O"
+	scanner = NewScanner(fakeSource{path: "root/fixture.go", mode: 0}, "root", []domain.Rule{rule})
+	findings, err = scanner.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) != 2 {
+		t.Fatalf("duplicate matches collapsed: %+v", findings)
+	}
+}
