@@ -8,7 +8,7 @@ import (
 type Conflict struct{ Left, Right string }
 
 func ValidatePublishBatch(rules []domain.Rule) error {
-	return domain.ValidateDependencies(rules)
+	return domain.ValidateRuleSet(rules)
 }
 
 func DuplicatePatterns(rules []domain.Rule) []Conflict {

@@ -77,11 +77,23 @@ func (r Rule) Evaluate(source string) (int, error) {
 }
 func (r Rule) ValidateFixtures() error {
 	for _, f := range r.Fixtures {
-		if _, err := r.Evaluate(f.Source); err != nil {
+		got, err := r.Evaluate(f.Source)
+		if err != nil {
 			return fmt.Errorf("%w: rule %s fixture evaluation: %v", ErrInvalidRule, r.ID, err)
+		}
+		if got != f.Expected {
+			return fmt.Errorf("%w: rule %s fixture hit count mismatch: got %d expected %d", ErrInvalidRule, r.ID, got, f.Expected)
 		}
 	}
 	return nil
+}
+func ValidateRuleSet(rules []Rule) error {
+	for _, r := range rules {
+		if err := r.Validate(); err != nil {
+			return err
+		}
+	}
+	return ValidateDependencies(rules)
 }
 func (r Rule) Validate() error {
 	if r.ID == "" || r.Language == "" || r.Severity < 1 || r.Severity > 5 {
