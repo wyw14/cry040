@@ -35,3 +35,12 @@ func TestRegressionDiffKeepsDuplicateExpectedHits(t *testing.T) {
 		t.Fatalf("missing=%v unexpected=%v", missing, unexpected)
 	}
 }
+func TestFixturePublicationPipelineDomain(t *testing.T) {
+	rule := Rule{ID: "no-todo", Language: "go", Severity: 3, Strategy: Regex, Pattern: "TODO", State: Approved, Fixtures: []Fixture{{Source: "TODO TODO", Expected: 1}}}
+	if err := rule.Publish(); !errors.Is(err, ErrInvalidRule) {
+		t.Fatalf("publish err=%v state=%s version=%d", err, rule.State, rule.Version)
+	}
+	if rule.State != Approved || rule.Version != 0 {
+		t.Fatalf("invalid fixture mutated rule: state=%s version=%d", rule.State, rule.Version)
+	}
+}

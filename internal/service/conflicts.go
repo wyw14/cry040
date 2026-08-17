@@ -7,6 +7,10 @@ import (
 
 type Conflict struct{ Left, Right string }
 
+func ValidatePublishBatch(rules []domain.Rule) error {
+	return domain.ValidateDependencies(rules)
+}
+
 func DuplicatePatterns(rules []domain.Rule) []Conflict {
 	out := []Conflict{}
 	for i := range rules {

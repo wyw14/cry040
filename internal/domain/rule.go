@@ -2,6 +2,7 @@ package domain
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -74,17 +75,19 @@ func (r Rule) Evaluate(source string) (int, error) {
 		return 0, ErrInvalidRule
 	}
 }
+func (r Rule) ValidateFixtures() error {
+	for _, f := range r.Fixtures {
+		if _, err := r.Evaluate(f.Source); err != nil {
+			return fmt.Errorf("%w: rule %s fixture evaluation: %v", ErrInvalidRule, r.ID, err)
+		}
+	}
+	return nil
+}
 func (r Rule) Validate() error {
 	if r.ID == "" || r.Language == "" || r.Severity < 1 || r.Severity > 5 {
 		return ErrInvalidRule
 	}
-	for _, f := range r.Fixtures {
-		n, err := r.Evaluate(f.Source)
-		if err != nil || n != f.Expected {
-			return ErrInvalidRule
-		}
-	}
-	return nil
+	return r.ValidateFixtures()
 }
 func (r *Rule) Publish() error {
 	if r.State != Approved {

@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"github.com/wyw14/cry040/internal/domain"
+	"github.com/wyw14/cry040/internal/service"
 	"io/fs"
 	"testing"
 	"time"
@@ -33,5 +34,11 @@ func TestScannerRejectsSymlinkWithoutReadingOrExecutingIt(t *testing.T) {
 	s := NewScanner(fakeSource{path: "root/link", mode: fs.ModeSymlink}, "root", []domain.Rule{})
 	if _, err := s.Run(context.Background()); err != ErrUnsafeSample {
 		t.Fatalf("err=%v", err)
+	}
+}
+func TestFixturePublicationPipelineApplication(t *testing.T) {
+	rule := domain.Rule{ID: "window-review", Language: "go", Severity: 2, Strategy: domain.Window, Pattern: "panic recover", State: domain.Approved, Fixtures: []domain.Fixture{{Source: "panic only", Expected: 1}}}
+	if err := service.ValidatePublishBatch([]domain.Rule{rule}); err == nil {
+		t.Fatal("application publish preview accepted a fixture expectation mismatch")
 	}
 }
