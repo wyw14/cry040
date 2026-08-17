@@ -46,7 +46,12 @@ type Rule struct {
 }
 
 func (r Rule) ConflictKey() string {
-	return r.Language + "\x00" + string(r.Strategy) + "\x00" + r.Pattern
+	language := strings.ToLower(strings.TrimSpace(r.Language))
+	pattern := r.Pattern
+	if r.Strategy == Regex {
+		pattern = strings.TrimSpace(pattern)
+	}
+	return language + "\x00" + string(r.Strategy) + "\x00" + pattern
 }
 
 func (r Rule) Evaluate(source string) (int, error) {
@@ -80,7 +85,7 @@ func (r Rule) Evaluate(source string) (int, error) {
 	}
 }
 func (r Rule) Validate() error {
-	if r.ID == "" || r.Language == "" || r.Severity < 1 || r.Severity > 5 {
+	if strings.TrimSpace(r.ID) == "" || strings.TrimSpace(r.Language) == "" || r.Severity < 1 || r.Severity > 5 {
 		return ErrInvalidRule
 	}
 	for _, f := range r.Fixtures {
@@ -98,6 +103,7 @@ func (r *Rule) Publish() error {
 	if err := r.Validate(); err != nil {
 		return err
 	}
+	r.Language = strings.ToLower(strings.TrimSpace(r.Language))
 	r.State = Published
 	r.Version++
 	return nil

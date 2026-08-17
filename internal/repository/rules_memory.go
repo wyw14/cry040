@@ -24,7 +24,7 @@ func (m *RulesMemory) Publish(_ context.Context, set string, expectedVersion int
 	if err := domain.ValidateDependencies(rules); err != nil {
 		return err
 	}
-	if len(service.DuplicatePatterns(current)) > 0 {
+	if len(service.DuplicatePatterns(rules)) > 0 {
 		return domain.ErrRuleConflict
 	}
 	copyRules := append([]domain.Rule(nil), rules...)
