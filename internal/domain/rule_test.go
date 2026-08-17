@@ -35,3 +35,11 @@ func TestRegressionDiffKeepsDuplicateExpectedHits(t *testing.T) {
 		t.Fatalf("missing=%v unexpected=%v", missing, unexpected)
 	}
 }
+
+func TestRuleConflictPipelineDomain(t *testing.T) {
+	left := Rule{Language: "Go", Strategy: Regex, Pattern: "TODO\\("}
+	right := Rule{Language: "go", Strategy: Regex, Pattern: "TODO\\("}
+	if left.ConflictKey() != right.ConflictKey() {
+		t.Fatalf("language aliases produced different keys: %q != %q", left.ConflictKey(), right.ConflictKey())
+	}
+}

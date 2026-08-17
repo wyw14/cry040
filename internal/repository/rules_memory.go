@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/wyw14/cry040/internal/domain"
+	"github.com/wyw14/cry040/internal/service"
 	"sync"
 )
 
@@ -22,6 +23,9 @@ func (m *RulesMemory) Publish(_ context.Context, set string, expectedVersion int
 	}
 	if err := domain.ValidateDependencies(rules); err != nil {
 		return err
+	}
+	if len(service.DuplicatePatterns(current)) > 0 {
+		return domain.ErrRuleConflict
 	}
 	copyRules := append([]domain.Rule(nil), rules...)
 	m.sets[set] = copyRules

@@ -28,6 +28,7 @@ var (
 	ErrInvalidRule     = errors.New("rule syntax or fixture validation failed")
 	ErrDependencyCycle = errors.New("rule dependency cycle")
 	ErrNotApproved     = errors.New("rule must be approved before publish")
+	ErrRuleConflict    = errors.New("rule pattern conflict")
 )
 
 type Fixture struct {
@@ -42,6 +43,10 @@ type Rule struct {
 	State                                RuleState
 	Dependencies                         []string
 	Fixtures                             []Fixture
+}
+
+func (r Rule) ConflictKey() string {
+	return r.Language + "\x00" + string(r.Strategy) + "\x00" + r.Pattern
 }
 
 func (r Rule) Evaluate(source string) (int, error) {

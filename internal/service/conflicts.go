@@ -11,7 +11,7 @@ func DuplicatePatterns(rules []domain.Rule) []Conflict {
 	out := []Conflict{}
 	for i := range rules {
 		for j := i + 1; j < len(rules); j++ {
-			if rules[i].Language == rules[j].Language && rules[i].Strategy == rules[j].Strategy && rules[i].Pattern == rules[j].Pattern {
+			if rules[i].ID != rules[j].ID && rules[i].ConflictKey() == rules[j].ConflictKey() {
 				out = append(out, Conflict{rules[i].ID, rules[j].ID})
 			}
 		}
