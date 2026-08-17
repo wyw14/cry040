@@ -26,7 +26,13 @@ func NewScanner(source FileSource, root string, rules []domain.Rule) *Scanner {
 }
 func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 	findings := []domain.Finding{}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	err := s.source.Walk(ctx, func(path string, info fs.FileInfo, walkErr error) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if walkErr != nil {
 			return walkErr
 		}
@@ -41,11 +47,17 @@ func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 		if info.IsDir() {
 			return nil
 		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		body, err := s.source.Read(ctx, clean)
 		if err != nil {
 			return err
 		}
 		for _, rule := range s.rules {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			if rule.State != domain.Published {
 				continue
 			}
@@ -59,5 +71,8 @@ func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 		}
 		return nil
 	})
+	if err == nil {
+		err = ctx.Err()
+	}
 	return findings, err
 }

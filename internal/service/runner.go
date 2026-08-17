@@ -13,7 +13,10 @@ func ExecuteScan(ctx context.Context, job *domain.ScanJob, scanner ScanExecutor)
 	if err := job.Start(); err != nil {
 		return nil, err
 	}
-	findings, err := scanner.Run(context.Background())
-	job.Complete(nil)
+	findings, err := scanner.Run(ctx)
+	if err == nil {
+		err = ctx.Err()
+	}
+	job.Complete(err)
 	return findings, err
 }
