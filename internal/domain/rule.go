@@ -76,9 +76,13 @@ func (r Rule) Evaluate(source string) (int, error) {
 	}
 }
 func (r Rule) ValidateFixtures() error {
-	for _, f := range r.Fixtures {
-		if _, err := r.Evaluate(f.Source); err != nil {
-			return fmt.Errorf("%w: rule %s fixture evaluation: %v", ErrInvalidRule, r.ID, err)
+	for index, f := range r.Fixtures {
+		n, err := r.Evaluate(f.Source)
+		if err != nil {
+			return fmt.Errorf("%w: rule %s fixture %d evaluation: %v", ErrInvalidRule, r.ID, index, err)
+		}
+		if n != f.Expected {
+			return fmt.Errorf("%w: rule %s fixture %d expected %d hits, got %d", ErrInvalidRule, r.ID, index, f.Expected, n)
 		}
 	}
 	return nil

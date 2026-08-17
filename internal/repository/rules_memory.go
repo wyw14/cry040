@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/wyw14/cry040/internal/domain"
+	"github.com/wyw14/cry040/internal/service"
 	"sync"
 )
 
@@ -20,7 +21,7 @@ func (m *RulesMemory) Publish(_ context.Context, set string, expectedVersion int
 	if len(current) > 0 && current[0].Version != expectedVersion {
 		return errors.New("rule set version conflict")
 	}
-	if err := domain.ValidateDependencies(rules); err != nil {
+	if err := service.ValidatePublishBatch(rules); err != nil {
 		return err
 	}
 	copyRules := append([]domain.Rule(nil), rules...)

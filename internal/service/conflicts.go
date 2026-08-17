@@ -8,7 +8,15 @@ import (
 type Conflict struct{ Left, Right string }
 
 func ValidatePublishBatch(rules []domain.Rule) error {
-	return domain.ValidateDependencies(rules)
+	if err := domain.ValidateDependencies(rules); err != nil {
+		return err
+	}
+	for _, rule := range rules {
+		if err := rule.Validate(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func DuplicatePatterns(rules []domain.Rule) []Conflict {

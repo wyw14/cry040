@@ -6,6 +6,7 @@ import (
 	"github.com/wyw14/cry040/internal/domain"
 	"github.com/wyw14/cry040/internal/middleware"
 	"github.com/wyw14/cry040/internal/repository"
+	"github.com/wyw14/cry040/internal/service"
 	"go.uber.org/zap"
 	"net/http"
 )
@@ -26,6 +27,10 @@ func RuleAPI(repo *repository.RulesMemory, log *zap.Logger) *gin.Engine {
 		var in publishRules
 		if c.ShouldBindJSON(&in) != nil || v.Struct(in) != nil {
 			c.JSON(422, gin.H{"code": "INVALID_RULE_SET", "message": "规则集字段不合法", "request_id": c.GetString("request_id")})
+			return
+		}
+		if err := service.ValidatePublishBatch(in.Rules); err != nil {
+			c.JSON(422, gin.H{"code": "RULE_VALIDATION_FAILED", "message": err.Error(), "request_id": c.GetString("request_id")})
 			return
 		}
 		for i := range in.Rules {
