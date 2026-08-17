@@ -35,3 +35,14 @@ func TestRegressionDiffKeepsDuplicateExpectedHits(t *testing.T) {
 		t.Fatalf("missing=%v unexpected=%v", missing, unexpected)
 	}
 }
+func TestCancellationTerminalPipelineDomain(t *testing.T) {
+	job := ScanJob{ID: "scan-1", State: Queued}
+	if err := job.Start(); err != nil {
+		t.Fatal(err)
+	}
+	job.Cancel()
+	job.Complete(nil)
+	if state := job.Snapshot(); state != Cancelled {
+		t.Fatalf("cancelled job became %s", state)
+	}
+}

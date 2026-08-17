@@ -46,7 +46,7 @@ func (j *ScanJob) Cancel() {
 func (j *ScanJob) Complete(scanErr error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	if j.State == Cancelling || j.State == Cancelled {
+	if j.State == Cancelled {
 		j.State = Cancelled
 		return
 	}
