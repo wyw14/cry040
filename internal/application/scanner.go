@@ -2,14 +2,13 @@ package application
 
 import (
 	"context"
-	"errors"
 	"github.com/wyw14/cry040/internal/domain"
+	"github.com/wyw14/cry040/internal/service"
 	"io/fs"
 	"path/filepath"
-	"strings"
 )
 
-var ErrUnsafeSample = errors.New("sample project contains unsafe path or link")
+var ErrUnsafeSample = service.ErrUnsafePath
 
 type FileSource interface {
 	Walk(context.Context, func(string, fs.FileInfo, error) error) error
@@ -30,13 +29,10 @@ func (s *Scanner) Run(ctx context.Context) ([]domain.Finding, error) {
 		if walkErr != nil {
 			return walkErr
 		}
-		if info.Mode()&fs.ModeSymlink != 0 {
-			return ErrUnsafeSample
-		}
 		clean := filepath.Clean(path)
-		rel, err := filepath.Rel(s.root, clean)
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return ErrUnsafeSample
+		rel, err := service.NewPathPolicy(s.root).Relative(clean, 0)
+		if err != nil {
+			return err
 		}
 		if info.IsDir() {
 			return nil

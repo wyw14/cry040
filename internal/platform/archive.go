@@ -2,23 +2,17 @@ package platform
 
 import (
 	"archive/zip"
-	"errors"
+	"github.com/wyw14/cry040/internal/service"
 	"io"
-	"path/filepath"
-	"strings"
 )
 
 func ValidateArchive(files []*zip.File, max int64) error {
 	var total int64
 	for _, f := range files {
-		clean := filepath.Clean(f.Name)
-		if filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
-			return errors.New("archive path traversal")
+		if _, err := service.NewPathPolicy(".").Archive(f.Name, 0); err != nil {
+			return err
 		}
-		if f.Mode()&0o120000 == 0o120000 {
-			return errors.New("archive symlink rejected")
-		}
-		total += int64(f.UncompressedSize64)
+		total += int64(f.CompressedSize64)
 		if total > max {
 			return io.ErrUnexpectedEOF
 		}
